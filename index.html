@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedBot - Medicine Delivery Robot</title>
+    <meta name="description" content="Hospital Medicine Delivery Robot Dashboard">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar">
+        <div class="sidebar-brand">
+            <i class="ph-fill ph-first-aid-kit"></i>
+            <div>
+                <h1>MedBot</h1>
+                <span class="brand-sub">Medicine Delivery Robot</span>
+            </div>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="user-avatar"><i class="ph-fill ph-user"></i></div>
+            <div>
+                <span class="user-name">Operator</span>
+                <span class="user-role">Admin Panel</span>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MAIN NAVIGATION</div>
+        <nav id="sidebar-nav">
+            <a class="nav-item active" data-target="dashboard"><i class="ph ph-squares-four"></i> Dashboard</a>
+            <a class="nav-item" data-target="delivery"><i class="ph ph-paper-plane-tilt"></i> Delivery Control</a>
+            <a class="nav-item" data-target="manual"><i class="ph ph-game-controller"></i> Manual Control</a>
+            <a class="nav-item" data-target="status"><i class="ph ph-activity"></i> Robot Status</a>
+            <a class="nav-item" data-target="history"><i class="ph ph-clock-counter-clockwise"></i> History</a>
+            <a class="nav-item" data-target="logs"><i class="ph ph-terminal-window"></i> System Logs</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="conn-badge" id="sidebar-conn">
+                <span class="conn-dot online"></span>
+                <span id="conn-text">System Online</span>
+            </div>
+            <div class="sidebar-clock">
+                <span id="sidebar-date"></span>
+                <span id="sidebar-time"></span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div id="main">
+
+        <!-- TOP BAR -->
+        <header id="topbar">
+            <button class="hamburger" id="menu-toggle"><i class="ph ph-list"></i></button>
+            <div class="topbar-title" id="page-title">Dashboard</div>
+            <div class="topbar-right">
+                <div class="topbar-stat"><i class="ph ph-wifi-high"></i> <span id="top-wifi">-- dBm</span></div>
+                <div class="topbar-stat"><i class="ph ph-battery-full"></i> <span id="top-batt">--%</span></div>
+            </div>
+        </header>
+
+        <!-- CAMERA STRIP (always visible) -->
+        <div id="camera-strip">
+            <div class="cam-box">
+                <img src="/camera/front" alt="Front Camera" id="cam-front">
+                <div class="cam-tag"><span class="cam-dot-live"></span> FRONT CAM</div>
+                <button class="cam-fs-btn" onclick="toggleFS('cam-front')" title="Fullscreen"><i class="ph ph-corners-out"></i></button>
+            </div>
+            <div class="cam-box">
+                <img src="/camera/rear" alt="Rear Camera" id="cam-rear">
+                <div class="cam-tag"><span class="cam-dot-live"></span> REAR CAM</div>
+                <button class="cam-fs-btn" onclick="toggleFS('cam-rear')" title="Fullscreen"><i class="ph ph-corners-out"></i></button>
+            </div>
+        </div>
+
+        <!-- CONTENT PAGES -->
+        <div id="content">
+
+            <!-- DASHBOARD -->
+            <section class="page active" id="pg-dashboard">
+                <!-- Stat Cards -->
+                <div class="stat-row">
+                    <div class="stat-card sc-green">
+                        <div class="sc-body">
+                            <span class="sc-value" id="d-state">--</span>
+                            <span class="sc-label">Robot State</span>
+                        </div>
+                        <div class="sc-icon"><i class="ph ph-heartbeat"></i></div>
+                    </div>
+                    <div class="stat-card sc-blue">
+                        <div class="sc-body">
+                            <span class="sc-value" id="d-dest">--</span>
+                            <span class="sc-label">Destination</span>
+                        </div>
+                        <div class="sc-icon"><i class="ph ph-map-pin"></i></div>
+                    </div>
+                    <div class="stat-card sc-orange">
+                        <div class="sc-body">
+                            <span class="sc-value" id="d-tray">--</span>
+                            <span class="sc-label">Tray Status</span>
+                        </div>
+                        <div class="sc-icon"><i class="ph ph-pill"></i></div>
+                    </div>
+                    <div class="stat-card sc-red">
+                        <div class="sc-body">
+                            <span class="sc-value" id="d-lock">--</span>
+                            <span class="sc-label">Lock Status</span>
+                        </div>
+                        <div class="sc-icon"><i class="ph ph-lock-key"></i></div>
+                    </div>
+                </div>
+
+                <!-- System Resources -->
+                <div class="cards-grid">
+                    <div class="card card-2x">
+                        <div class="card-head"><h3><i class="ph ph-cpu"></i> System Resources</h3></div>
+                        <div class="res-grid">
+                            <div class="res-row">
+                                <span class="res-name">CPU Usage</span>
+                                <div class="res-bar-wrap"><div class="res-bar bg-green" id="bar-cpu" style="width:0%"></div></div>
+                                <span class="res-pct" id="val-cpu">--%</span>
+                            </div>
+                            <div class="res-row">
+                                <span class="res-name">RAM Usage</span>
+                                <div class="res-bar-wrap"><div class="res-bar bg-blue" id="bar-ram" style="width:0%"></div></div>
+                                <span class="res-pct" id="val-ram">--%</span>
+                            </div>
+                            <div class="res-row">
+                                <span class="res-name">Temperature</span>
+                                <div class="res-bar-wrap"><div class="res-bar bg-orange" id="bar-temp" style="width:0%"></div></div>
+                                <span class="res-pct" id="val-temp">--&deg;C</span>
+                            </div>
+                            <div class="res-row">
+                                <span class="res-name">Disk Usage</span>
+                                <div class="res-bar-wrap"><div class="res-bar bg-red" id="bar-disk" style="width:0%"></div></div>
+                                <span class="res-pct" id="val-disk">--%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head"><h3><i class="ph ph-warning-circle"></i> Active Alerts</h3></div>
+                        <div class="card-body" id="d-alerts">
+                            <div class="alert-ok"><i class="ph-fill ph-check-circle"></i> No active alerts.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DELIVERY -->
+            <section class="page" id="pg-delivery">
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-head"><h3><i class="ph ph-navigation-arrow"></i> Dispatch Robot</h3></div>
+                        <div class="card-body">
+                            <div class="dispatch-grid">
+                                <button class="btn-dispatch" onclick="dispatch('room1')"><i class="ph ph-door"></i> Room 1</button>
+                                <button class="btn-dispatch" onclick="dispatch('room2')"><i class="ph ph-door"></i> Room 2</button>
+                                <button class="btn-dispatch" onclick="dispatch('room3')"><i class="ph ph-door"></i> Room 3</button>
+                                <button class="btn-dispatch btn-home" onclick="dispatch('home')"><i class="ph ph-house"></i> Return Home</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head"><h3><i class="ph ph-warning-octagon"></i> Emergency</h3></div>
+                        <div class="card-body center">
+                            <button class="btn-estop" onclick="dispatch('stop')"><i class="ph-fill ph-stop-circle"></i> EMERGENCY STOP</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MANUAL -->
+            <section class="page" id="pg-manual">
+                <div class="cards-grid manual-grid">
+                    <div class="card">
+                        <div class="card-head card-head-flex">
+                            <h3><i class="ph ph-steering-wheel"></i> Directional Control</h3>
+                            <label class="toggle">
+                                <span>Auto</span>
+                                <input type="checkbox" id="manual-toggle">
+                                <span class="toggle-slider"></span>
+                                <span>Manual</span>
+                            </label>
+                        </div>
+                        <div class="card-body center">
+                            <div class="joy-pad disabled" id="joy-pad">
+                                <button class="jbtn" data-cmd="fl"><i class="ph ph-arrow-up-left"></i></button>
+                                <button class="jbtn" data-cmd="forward"><i class="ph ph-arrow-up"></i></button>
+                                <button class="jbtn" data-cmd="fr"><i class="ph ph-arrow-up-right"></i></button>
+                                <button class="jbtn" data-cmd="left"><i class="ph ph-arrow-left"></i></button>
+                                <button class="jbtn jbtn-stop" data-cmd="stop"><i class="ph-fill ph-stop-circle"></i></button>
+                                <button class="jbtn" data-cmd="right"><i class="ph ph-arrow-right"></i></button>
+                                <button class="jbtn" data-cmd="bl"><i class="ph ph-arrow-down-left"></i></button>
+                                <button class="jbtn" data-cmd="backward"><i class="ph ph-arrow-down"></i></button>
+                                <button class="jbtn" data-cmd="br"><i class="ph ph-arrow-down-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head"><h3><i class="ph ph-lock"></i> Manual Lock Control</h3></div>
+                        <div class="card-body center" style="display: flex; gap: 10px; justify-content: center; padding: 15px;">
+                            <button class="btn-dispatch" onclick="sendManualCmd('lock')" style="width: 45%; font-size: 1rem;"><i class="ph ph-lock-key"></i> Lock</button>
+                            <button class="btn-dispatch btn-home" onclick="sendManualCmd('unlock')" style="width: 45%; font-size: 1rem;"><i class="ph ph-lock-key-open"></i> Unlock</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head"><h3><i class="ph ph-broadcast"></i> Transmission Status</h3></div>
+                        <div class="card-body">
+                            <div class="kv"><span>Mode</span><strong id="m-mode">Autonomous</strong></div>
+                            <div class="kv"><span>Last Command</span><strong id="m-cmd">--</strong></div>
+                            <div class="kv"><span>TX Status</span><strong id="m-tx" class="c-green">Ready</strong></div>
+                        </div>
+                        <div class="card-footer kbd-hints">
+                            <strong>Keyboard Shortcuts</strong>
+                            <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or Arrow Keys &mdash; Move</p>
+                            <p><kbd>Q</kbd> <kbd>E</kbd> <kbd>Z</kbd> <kbd>C</kbd> &mdash; Diagonals</p>
+                            <p><kbd>Space</kbd> &mdash; Emergency Stop</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STATUS -->
+            <section class="page" id="pg-status">
+                <div class="card">
+                    <div class="card-head"><h3><i class="ph ph-activity"></i> Detailed Telemetry</h3></div>
+                    <div class="card-body np">
+                        <table class="tbl">
+                            <tbody>
+                                <tr><td>System</td><td id="s-sys">--</td></tr>
+                                <tr><td>Movement</td><td id="s-mov">--</td></tr>
+                                <tr><td>Destination</td><td id="s-dest">--</td></tr>
+                                <tr><td>Tray Sensor</td><td id="s-tray">--</td></tr>
+                                <tr><td>Obstacle</td><td id="s-obs">--</td></tr>
+                                <tr><td>RFID Module</td><td id="s-rfid">--</td></tr>
+                                <tr><td>Last RFID UID</td><td id="s-uid">--</td></tr>
+                                <tr><td>Lock</td><td id="s-lock">--</td></tr>
+                                <tr><td>Speaker</td><td id="s-spk">--</td></tr>
+                                <tr><td>UART RX</td><td id="s-rx" class="mono">--</td></tr>
+                                <tr><td>UART TX</td><td id="s-tx" class="mono">--</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HISTORY -->
+            <section class="page" id="pg-history">
+                <div class="card">
+                    <div class="card-head card-head-flex">
+                        <h3><i class="ph ph-clock-counter-clockwise"></i> Delivery History</h3>
+                        <a href="/api/logs/download" target="_blank" class="btn-dispatch" style="font-size: 0.9rem; padding: 5px 10px;"><i class="ph ph-download-simple"></i> Download Logs</a>
+                        <button class="btn-icon" onclick="fetchHistory()"><i class="ph ph-arrows-clockwise"></i></button>
+                    </div>
+                    <div class="card-body np">
+                        <table class="tbl">
+                            <thead><tr><th>Timestamp</th><th>Event</th><th>Destination</th><th>Status</th></tr></thead>
+                            <tbody id="hist-body"><tr><td colspan="4" class="empty">No records yet.</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LOGS -->
+            <section class="page" id="pg-logs">
+                <div class="card">
+                    <div class="card-head card-head-flex">
+                        <h3><i class="ph ph-terminal-window"></i> System Logs</h3>
+                        <button class="btn-icon" onclick="fetchLogs()"><i class="ph ph-arrows-clockwise"></i></button>
+                    </div>
+                    <div class="card-body np">
+                        <div class="log-box" id="log-box"><div class="log-empty">No logs available.</div></div>
+                    </div>
+                </div>
+            </section>
+
+        </div><!-- /content -->
+    </div><!-- /main -->
+
+    <!-- TOASTS -->
+    <div id="toasts"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
